@@ -1,0 +1,32 @@
+# Temporary one-time job: shrink the CMS images/videos from the 24 Nov backup and commit the
+# web-sized copies to this branch under media/. Branch is removed after use.
+name: media-optimize
+on:
+  push:
+    branches: [media-optimize]
+    paths: [.github/workflows/media-optimize.yml, scripts/optimize-media.py]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: binder-cms-images-and-files
+          path: originals
+          run-id: 45287127544
+          github-token: ${{ github.token }}
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow
+      - name: Optimise
+        run: |
+          rm -rf media && mkdir -p media
+          python3 scripts/optimize-media.py originals media
+          du -sh media
+      - name: Commit
+        run: |
+          git config user.name media-bot && git config user.email media-bot@users.noreply.github.com
+          git add media && git commit -q -m "Web-sized CMS media (from 24 Nov backup)" && git push
