@@ -290,3 +290,14 @@ site was serving original 8–21 MB photos and 10–17 MB videos from Supabase o
   Prerendered pages rewritten the same way.
 - Videos in tiles/galleries load only when scrolled into view (lazyVideo in script.js).
 - New CMS uploads still go to Supabase storage (already resized to ≤1600px by the uploader).
+
+## Dark view (v30, 6 Dec 2026)
+
+- Moon/sun switch in the header (#themeToggle → toggleTheme()); choice remembered per browser
+  (localStorage binder_theme) and applied in <head> before the page paints, so there is no flash.
+- Dark colours come from the existing CSS variables under html[data-theme="dark"], plus overrides
+  for cards, modals, cart, fields, buttons, logo (inverted) and toasts.
+- Never applies in the book editors (html.in-editor, set by openEditor), the Admin (html.in-admin,
+  set by go('admin')) or while a print PDF renders (html.pdf-rendering).
+- Header: links no longer overlap the logo/buttons on laptop screens; the menu button is used below
+  1366px wide (was 900px), since the 13 links need about 1350px on one line.
