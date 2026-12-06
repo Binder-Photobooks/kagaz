@@ -241,3 +241,40 @@ FileZilla uploads are no longer needed; if you do upload by hand, the next run s
 **Update (16 Nov 2026):** automatic runs switched off at the owner's request; publishing stays manual
 (FileZilla). The workflow remains and only runs when started by hand. To use it, the `FTP_PASSWORD`
 secret must hold the exact FTP password (the first attempts failed with "530 Login authentication failed").
+
+## AI search: ChatGPT, Gemini, Copilot, Perplexity (v26, 24 Nov 2026)
+
+- `robots.txt` names the AI crawlers explicitly (OAI-SearchBot, ChatGPT-User, GPTBot, Google-Extended,
+  bingbot, PerplexityBot, Claude) and allows every public page; private paths stay blocked for all.
+- `llms.txt` at the site root: a plain-text summary of the business, prices, turnaround, delivery and
+  the key pages, for AI assistants. Keep its prices in step with PRICING_RULES / the Pricing page.
+- LocalBusiness schema now lists the services with starting prices (`makesOffer`), map link, payment
+  methods, currency, topics (`knowsAbout`) and structured `areaServed`.
+- `sameAs` (social profiles) is now written into the HTML at build time from Admin → Content, because
+  AI crawlers do not run the site's script. Empty until those fields are filled in.
+- Build note: when Supabase can't be reached, run the build with `CMS_SNAPSHOT=<cms rows json>`;
+  otherwise the FAQ falls back to defaults and the sitemap loses the store products.
+
+## PDF rendering: long books in parts, honest results (v27, 26 Nov 2026)
+
+- Interior PDFs are built in parts once a part's photo data reaches 150MB (always after an even
+  page count), so books of any length render; Chrome can't build a single file much over ~512MB.
+  PDF Manager shows one download per part with its page range. The headless server path is unchanged.
+- generatePdfForOrder now returns {ok, error, warning}. A failed render is recorded as failed with the
+  reason; a render where photos could not be loaded is recorded as "Rendered with problems" (the PDF
+  can still be downloaded). Previously both were marked done.
+
+## Security lockdown (v28, 27 Nov 2026)
+
+Database (applied live; SQL in supabase/security-2026-11-27.sql):
+- Only an existing admin can grant admin rights (trigger profiles_guard_admin). Before, any new
+  account could make itself admin.
+- Orders: anonymous visitors see nothing; signed-in customers place orders under their own email and
+  read their own; admins manage all. Before, anyone could read, change or delete every order.
+- Payments: verify-razorpay-payment records the payment Razorpay confirms (amount included) in
+  payment_verifications; the orders_guard_insert trigger sets `verified` only when a recorded
+  payment covers the order amount and hasn't been used before. House (no-payment) orders: admins only.
+- Site images (cms-images): admin-only writes. Coupons: signed-in customers only.
+- ai-proxy and render-pdf server functions switched off (unused).
+Site: customer text boxes are cleaned before display/render (sanitizeBoxHtml), HSTS and
+anti-framing headers in .htaccess.
