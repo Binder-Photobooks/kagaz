@@ -498,13 +498,28 @@ function isVideoUrl(url){
 // user-controlled playback — no controls, no sound.
 function mediaTagHtml(url,altOrCaption,extraAttrs){
   extraAttrs=extraAttrs||'';
-  if(isVideoUrl(url))return `<video src="${esc(url)}" autoplay muted loop playsinline preload="auto" ${extraAttrs}></video>`;
+  if(isVideoUrl(url)){queueLazyVideoScan();return `<video data-lazy-src="${esc(url)}" muted loop playsinline preload="none" ${extraAttrs}></video>`;}
   return `<img src="${esc(url)}" loading="lazy" alt="${esc(altOrCaption||'')}" ${extraAttrs}>`;
 }
+// Videos in tiles and galleries load and play only when they scroll into view (and pause when they
+// leave it). Before, every video on a page downloaded in full as soon as the page opened.
+let LAZY_VIDEO_IO=null;
+function lazyVideo(el){
+  if(!('IntersectionObserver' in window)){el.src=el.dataset.lazySrc;el.autoplay=true;el.play&&el.play().catch(()=>{});return;}
+  if(!LAZY_VIDEO_IO)LAZY_VIDEO_IO=new IntersectionObserver(entries=>{entries.forEach(en=>{const v=en.target;
+    if(en.isIntersecting){if(!v.getAttribute('src')&&v.dataset.lazySrc){v.src=v.dataset.lazySrc;v.preload='auto';}
+      const p=v.play&&v.play(); if(p&&p.catch)p.catch(()=>{});}
+    else if(v.getAttribute('src')&&!v.paused)v.pause();});},{rootMargin:'200px 0px'});
+  LAZY_VIDEO_IO.observe(el);
+}
+let LAZY_VIDEO_SCAN=0;
+function queueLazyVideoScan(){ if(LAZY_VIDEO_SCAN)return; LAZY_VIDEO_SCAN=requestAnimationFrame(()=>{LAZY_VIDEO_SCAN=0;
+  document.querySelectorAll('video[data-lazy-src]:not([data-lazy-on])').forEach(v=>{v.dataset.lazyOn='1';lazyVideo(v);});});}
 function createMediaEl(url,altOrCaption){
   if(isVideoUrl(url)){
     const el=document.createElement('video');
-    el.src=url; el.muted=true; el.loop=true; el.playsInline=true; el.preload='auto'; el.autoplay=true;
+    el.dataset.lazySrc=url; el.muted=true; el.loop=true; el.playsInline=true; el.preload='none';
+    lazyVideo(el);
     return el;
   }
   const el=document.createElement('img');

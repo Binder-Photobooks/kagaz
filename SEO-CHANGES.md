@@ -278,3 +278,15 @@ Database (applied live; SQL in supabase/security-2026-11-27.sql):
 - ai-proxy and render-pdf server functions switched off (unused).
 Site: customer text boxes are cleaned before display/render (sanitizeBoxHtml), HSTS and
 anti-framing headers in .htaccess.
+
+## Site images moved to own hosting (v29, 6 Dec 2026)
+
+Supabase restricted the project on 2 Dec (free plan's 5 GB/month storage downloads used up: the
+site was serving original 8–21 MB photos and 10–17 MB videos from Supabase on every visit).
+- The 102 images/videos the site uses were made web-sized (photos ≤2000px JPEG q82, videos 720p-ish
+  H.264 without sound; scripts/optimize-media.py) from the 24 Nov backup — 50.8 MB → 29 MB — and are
+  served from www.binder.co.in/media/. media/map-from-supabase.json lists old → new paths.
+- Site content (cms table) points at /media/; the previous rows are kept in cms_backup_20261206.
+  Prerendered pages rewritten the same way.
+- Videos in tiles/galleries load only when scrolled into view (lazyVideo in script.js).
+- New CMS uploads still go to Supabase storage (already resized to ≤1600px by the uploader).
