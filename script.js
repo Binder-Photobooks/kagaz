@@ -205,8 +205,6 @@ function go(v,push){
   const robots=document.querySelector('meta[name="robots"]');
   if(robots)robots.setAttribute('content',(v==='admin'||v==='dashboard')?'noindex, nofollow':'index, follow');
   if(v==='admin'){checkAdminGate()}
-  document.documentElement.classList.remove('in-editor');
-  document.documentElement.classList.toggle('in-admin',v==='admin');
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.ed-root').forEach(x=>x.classList.remove('active'));
   document.querySelector('.site-nav').style.display='flex';
@@ -3129,16 +3127,7 @@ createEditor('zine',{prefix:'zn',defaultTitle:'Untitled Zine',pageCssW:'min(calc
 wireEditorMethods(EDS.photobook); wireEditorMethods(EDS.photobook12); wireEditorMethods(EDS.photobook18); wireEditorMethods(EDS.tradebook); wireEditorMethods(EDS.zine);
 /* ---------- Editor open/close, file routing, AI Arrange ---------- */
 let ACTIVE_EDITOR=null;
-// Dark view: site pages only. The <head> of every page sets data-theme before it paints; the
-// in-editor / in-admin classes keep the book editors and the Admin in their normal colours.
-function toggleTheme(){
-  const dark=document.documentElement.getAttribute('data-theme')!=='dark';
-  if(dark)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
-  try{localStorage.setItem('binder_theme',dark?'dark':'light')}catch(e){}
-  const b=$('themeToggle'); if(b){b.title=dark?'Light view':'Dark view';b.setAttribute('aria-label',dark?'Switch to light view':'Switch to dark view');}
-}
 function openEditor(key,push){
-  document.documentElement.classList.add('in-editor');
   document.querySelector('.site-nav').style.display='none';
   if($('siteFooter'))$('siteFooter').style.display='none';
   applyEditorTheme();
@@ -4106,7 +4095,6 @@ async function generatePdfForOrder(orderId,fileKey,btn){
   if(btn){btn.disabled=true;btn.textContent='Rendering…';}
   const key=o.id+'|'+fileKey; PDF_MISSING_PHOTOS=new Set();
   const parts=[]; let result;
-  document.documentElement.classList.add('pdf-rendering'); // print files never pick up the dark view
   try{
     clearPdfParts(key);
     const doc=await buildPdfForOrder(o,fileKey,(done,total)=>{if(btn)btn.textContent=`Rendering… ${done}/${total}`;},
@@ -4126,7 +4114,6 @@ async function generatePdfForOrder(orderId,fileKey,btn){
       ?'The file was too large for this browser to build ('+msg+').':msg;
     toast('❌ Render failed for "'+fileKey+'": '+error); result={ok:false,error};
   }
-  document.documentElement.classList.remove('pdf-rendering');
   if(btn){btn.disabled=false;btn.textContent='Re-render';}
   return result;
 }

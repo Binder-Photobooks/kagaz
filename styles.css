@@ -855,44 +855,6 @@ td{padding:12px 10px;border-bottom:1px solid var(--line)}
   .seo-guide-list{grid-template-columns:1fr}
 }
 
-/* ============ Dark view (site pages only) ============
-   Switched with the moon/sun button in the header; remembered per browser (binder_theme).
-   Never applies inside the book editors (html.in-editor), the Admin (html.in-admin) or while a
-   print PDF is being rendered (html.pdf-rendering), so designs and print files look the same. */
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering){
-  color-scheme:dark;
-  --ink:#F3F3F1; --ink2:#DCDCD8; --text:#E9E9E6;
-  --paper:#0E0E0E; --cream:#181817; --line:#2E2E2C;
-  --slate:#B4B4AF; --slate-l:#8E8E89; --accent-soft:#1F3A2C;
-  --shadow:0 20px 50px rgba(0,0,0,.6);
-}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) body{background:var(--paper);color:var(--text)}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .site-nav{background:rgba(14,14,14,.88);border-bottom-color:var(--line)}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) :is(.tpl-card,.tri-card,.blog-card,.pcard,.cart-drawer,.modal,.paym,.user-menu-dropdown){background:#161615}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .tri-card-img{background:transparent}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .tpl-card-thumb{background:linear-gradient(135deg,#1c1c1b,#121212)}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .btn-ghost{background:transparent;color:var(--text);border-color:#3A3A38}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .btn-ghost:hover{border-color:var(--ink)}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .btn-dark{background:#F3F3F1;color:#111}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .btn-dark:hover{background:#fff}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) :is(.field,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:#161615;color:var(--text);border-color:#3A3A38}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) ::placeholder{color:#7A7A76}
-/* Black logo artwork turns white */
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) :is(.nav-brand img,#heroLogo,.footer img[src*="logo"]){filter:invert(1)}
-/* Text that is set in the page as dark grey */
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) [style*="color:rgba(0,0,0"]{color:var(--slate)!important}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) [style*="background:#fff"]:not(img){background:#161615!important}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .nav-cart svg path{stroke:var(--accent)}
-
-/* Theme switch in the header */
-.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:var(--slate);transition:color .15s,background .15s;flex:0 0 auto}
-.theme-toggle:hover{color:var(--ink);background:var(--cream)}
-.theme-toggle svg{width:18px;height:18px}
-.theme-toggle .i-sun{display:none}
-html[data-theme="dark"] .theme-toggle .i-sun{display:block}
-html[data-theme="dark"] .theme-toggle .i-moon{display:none}
-html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .toast{background:#F3F3F1;color:#111}
-
 /* Header: on wide screens the links sit between the logo and the buttons instead of being centred
    on top of them (they used to run under the logo and the cart around 1366px). Below 1366px all
    13 links can't fit on one line, so the menu button is used, as on phones. */
@@ -911,7 +873,4 @@ html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .toas
   .nav-menu.open{display:flex!important}
   .nav-links{flex-direction:column!important;gap:0!important;width:100%}
   .nav-links a{padding:14px 28px!important;border-bottom:1px solid var(--line)!important;font-size:16px!important;color:var(--text)!important}
-}
-@media (max-width:1365px){
-  html[data-theme="dark"]:not(.in-editor):not(.in-admin):not(.pdf-rendering) .nav-menu{background:#121212!important}
 }
