@@ -1,0 +1,15 @@
+# Temporary: ask the site's create-razorpay-order function for a ₹1 order (nothing is charged) and
+# print Razorpay's answer, to see why customers' payments can't start. Branch is removed after use.
+name: pay-check
+on:
+  push:
+    branches: [pay-check]
+    paths: [.github/workflows/pay-check.yml]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -m 60 -w "\nHTTP %{http_code}\n" -X POST https://sooqtzedurtjiisjdmbz.supabase.co/functions/v1/create-razorpay-order \
+            -H "Content-Type: application/json" -H "apikey: sb_publishable_3qDmjs8Bu9BTqyngt1m_1w_Vo6s1q1K" \
+            -d '{"amount":100,"receipt":"binder-diagnostic"}' | sed -E 's/"id":"order_[A-Za-z0-9]+"/"id":"order_…"/'
