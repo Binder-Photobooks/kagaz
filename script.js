@@ -421,7 +421,11 @@ function routeFromPath(){
 }
 window.addEventListener('popstate', routeFromPath);
 function loadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v==null?fallback:v}catch(e){return fallback}}
-function saveJSON(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true}catch(e){console.warn('localStorage save failed for',key,'—',e.message||e);return false}}
+function saveJSON(key,val){try{
+  // Orders loaded from the database for the Admin are kept in memory only: saving every customer's
+  // design data in this browser would soon fill its storage. Only this browser's own orders are kept.
+  if(key==='binder_orders'&&Array.isArray(val))val=val.filter(o=>!o._fromDb);
+  localStorage.setItem(key,JSON.stringify(val));return true}catch(e){console.warn('localStorage save failed for',key,'—',e.message||e);return false}}
 
 /* ---------- Google Fonts loader ---------- */
 const _loadedFonts=new Set();
@@ -5112,7 +5116,8 @@ function orderCardHTML(o,compact){
     <div class="order-card-detail">
       <div class="order-detail-row"><span>Quantity</span><span>${o.qty||1}</span></div>
       <div class="order-detail-row"><span>Print file version</span><span>v${o.pdf_version||1}${(o.pdf_version||1)>1?' · Updated by studio':''}</span></div>
-      <div class="order-detail-row"><span>Payment method</span><span>${esc(o.payMethod||o.pay_method||'—')}${(o.paymentId||o.payment_id)?(( o.verified||o.verified)?' · ✓ Verified':' · Unverified'):''}</span></div>
+      <div class="order-detail-row"><span>Payment method</span><span>${isCodOrder(o)?'💵 Cash on delivery · ₹'+Number(o.amount||0).toLocaleString('en-IN')+' to collect':esc(o.payMethod||o.pay_method||'—')+((o.paymentId||o.payment_id)?(o.verified?' · ✓ Verified':' · Unverified'):'')}</span></div>
+      ${o.delivery?`<div class="order-detail-row" style="align-items:flex-start"><span>Deliver to</span><span>${esc(o.delivery.name||'')}${o.delivery.phone?' · '+esc(o.delivery.phone):''}<br>${esc(o.delivery.line1)}${o.delivery.line2?', '+esc(o.delivery.line2):''}, ${esc(o.delivery.city)} ${esc(o.delivery.pin)}</span></div>`:''}
       ${addonsHTML}
       ${couponHTML}
       ${giftHTML}
@@ -5433,6 +5438,7 @@ function resetGiftForm(){
 function toggleGiftFields(){
   const on=$('coIsGift').checked;
   $('coGiftFields').style.display=on?'block':'none';
+  syncCodPanel();
 }
 // Pulled at pay-time (not on every keystroke) so a half-filled form never silently ships as a
 // non-gift order. Returns null if the checkbox is off, or if it's on but the essentials are missing.
@@ -5603,15 +5609,44 @@ const PAY_METHODS=[
   {id:'netbanking',icon:'🏦',name:'Netbanking',sub:'All major banks'},
   {id:'wallet',    icon:'👛',name:'Wallet',    sub:'Paytm · Mobikwik'},
   {id:'emi',       icon:'◔', name:'EMI',        sub:'Cards & Cardless'},
-  {id:'all',       icon:'✚', name:'All options',sub:'Choose in gateway'}
+  {id:'all',       icon:'✚', name:'All options',sub:'Choose in gateway'},
+  {id:'cod',       icon:'₹', name:'Cash on delivery',sub:'Pay when it arrives'}
 ];
+const COD_LABEL='Cash on delivery';
+function isCod(){return PAY_METHOD==='cod'&&!isGodAccount();}
 let PAY_METHOD='upi';
 function renderPayMethods(){
   const wrap=document.getElementById('payMethods');if(!wrap)return;
-  wrap.innerHTML=PAY_METHODS.map(m=>`<div class="paym ${PAY_METHOD===m.id?'on':''}" onclick="setPayMethod('${m.id}')">
+  wrap.innerHTML=PAY_METHODS.map(m=>`<div class="paym ${m.id==='cod'?'paym-cod':''} ${PAY_METHOD===m.id?'on':''}" onclick="setPayMethod('${m.id}')">
     <span>${m.icon}</span><b>${m.name}</b><small>${m.sub}</small></div>`).join('');
+  syncCodPanel();
 }
 function setPayMethod(id){PAY_METHOD=id;renderPayMethods();}
+// Cash on delivery: no gateway; the order is placed straight away with a delivery address and a
+// mobile number (both required), and the amount is collected by the courier.
+function syncCodPanel(){
+  const cod=isCod(), panel=$('codPanel'), note=$('paySecureNote'), lbl=$('payBtnLabel');
+  if(panel)panel.style.display=cod?'block':'none';
+  if(note)note.style.display=cod?'none':'';
+  if(cod){
+    const giftOn=$('coIsGift')&&$('coIsGift').checked;
+    if($('codAddrFields'))$('codAddrFields').style.display=giftOn?'none':'block';
+    if($('codGiftNote'))$('codGiftNote').style.display=giftOn?'block':'none';
+    if(S.user&&!$('codAddr1').value)sb.auth.getUser().then(({data})=>{const m=data.user?.user_metadata||{};
+      if(!$('codName').value)$('codName').value=m.name||S.user.name||'';
+      if(!$('codAddr1').value)$('codAddr1').value=m.address1||''; if(!$('codAddr2').value)$('codAddr2').value=m.address2||'';
+      if(!$('codCity').value)$('codCity').value=m.city||''; if(!$('codPin').value)$('codPin').value=m.pin||'';});
+  }
+  if(lbl&&!isGodAccount()&&!$('payBtn').disabled)lbl.textContent=cod?'Place order — pay on delivery':'Pay';
+}
+function readCodDelivery(phone){
+  if($('coIsGift')&&$('coIsGift').checked)return null; // gifts ship to the recipient's address
+  const name=($('codName').value||'').trim(), line1=($('codAddr1').value||'').trim(), line2=($('codAddr2').value||'').trim(),
+        city=($('codCity').value||'').trim(), pin=($('codPin').value||'').replace(/\D/g,'');
+  if(!name||!line1||!city||!pin){toast('Add your name and full delivery address for cash on delivery.');return undefined;}
+  if(pin.length!==6){toast('PIN code should be 6 digits.');return undefined;}
+  return {name,line1,line2:line2||null,city,pin,phone};
+}
 function isTestKey(){return /^rzp_test_/.test(PAYCFG.razorpayKeyId||'')}
 // "God account" — a single internal email that can place real orders without going through
 // Razorpay at all. Used for comp orders, print-testing, and staff samples. Gated purely by
@@ -5636,7 +5671,8 @@ function orderDbRow(order){
     razorpay_order_id:order.razorpayOrderId||null, verified:order.verified||false,
     phone:order.phone||null, snapshot:order.snapshot, pdf_files:{},
     render_status:'pending', addons:order.addons, gift:order.gift,
-    coupon_code:order.couponCode, discount_amount:order.discountAmount
+    coupon_code:order.couponCode, discount_amount:order.discountAmount,
+    delivery:order.delivery||null
   };
 }
 // Saves a new order to the database. If its number is already taken, it gets a fresh number
@@ -5677,11 +5713,16 @@ function doPay(){
   const gift=readGiftFromForm();
   if(gift===undefined)return; // "This is a gift" is checked but the form's incomplete — readGiftFromForm already toasted why
   if(gift)CHECKOUT_CTX.gift=gift;
-  const god=isGodAccount();
-  if(!god&&!PAYCFG.razorpayKeyId)return toast('Payment gateway is not configured — add a Razorpay Key ID in Admin → Payments.');
-  const btn=$('payBtn');btn.disabled=true;$('payBtnLabel').textContent=god?'Placing order…':'Opening secure gateway…';
+  const god=isGodAccount(), cod=isCod();
+  let delivery=null;
+  if(cod){
+    if(phone.length!==10)return toast('Add a 10-digit mobile number — the courier calls before delivery.');
+    delivery=readCodDelivery(phone); if(delivery===undefined)return;
+  }
+  if(!god&&!cod&&!PAYCFG.razorpayKeyId)return toast('Payment gateway is not configured — add a Razorpay Key ID in Admin → Payments.');
+  const btn=$('payBtn');btn.disabled=true;$('payBtnLabel').textContent=god||cod?'Placing order…':'Opening secure gateway…';
   const amt=CHECKOUT_CTX.type==='store'?cartTotal():CHECKOUT_CTX.price;
-  const finish=(resp)=>{btn.disabled=false;$('payBtnLabel').textContent=god?'Place order — no payment':'Pay';
+  const finish=(resp)=>{btn.disabled=false;$('payBtnLabel').textContent=god?'Place order — no payment':(cod?'Place order — pay on delivery':'Pay');
     const product=CHECKOUT_CTX.type==='store'?'Store':CHECKOUT_CTX.key;
     const pdfFiles=product==='photobook'||product==='photobook12'||product==='photobook18'||product==='zine'||product==='tradebook'?{'cover':'Queued','interior':'Queued'}
       :product==='artprints'?{'artboard':'Queued'}
@@ -5709,7 +5750,7 @@ function doPay(){
       title:orderTitle+(qty>1?' × '+qty+' copies':''),
       product,qty,amount:amt/100,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'}),status:'Received',pdfFiles,snapshot,paperFinish,bindingType,
       paymentId:(resp&&resp.razorpay_payment_id)||null,razorpayOrderId:(resp&&resp.razorpay_order_id)||null,verified:(resp&&resp._verified)||false,
-      payMethod:god?'No payment (house account)':PAY_METHOD,phone:phone||null,addons,gift:CHECKOUT_CTX.gift||null,couponCode,discountAmount};
+      payMethod:god?'No payment (house account)':(cod?COD_LABEL:PAY_METHOD),phone:phone||null,addons,gift:CHECKOUT_CTX.gift||null,couponCode,discountAmount,delivery};
     S.orders.unshift(order); saveJSON('binder_orders',S.orders);
     // Persist order to Supabase
     saveNewOrderToDb(order);
@@ -5727,9 +5768,14 @@ function doPay(){
     // renders them from the saved snapshot. Nothing is rendered in the customer's browser, so the
     // customer never sees print files, trim marks or render progress.
     if(CHECKOUT_CTX.type==='store'){S.cart=[];saveJSON('binder_cart',S.cart);syncCartBadge();}
-    hide('checkoutModal');toast(god?'Order placed 🎉 No payment required — house account.':(order.gift?'Order placed 🎉 It\'ll ship straight to '+order.gift.recipientName+'.':'Order placed 🎉 We\'ll check your design before it goes to press.'));};
+    if(cod&&delivery&&S.user)sb.auth.updateUser({data:{address1:delivery.line1,address2:delivery.line2||'',city:delivery.city,pin:delivery.pin,phone}}).catch(()=>{}); // pre-fills next time
+    hide('checkoutModal');toast(cod?'Order placed 🎉 Please keep '+inr(amt)+' ready — pay in cash or UPI when it\'s delivered.':god?'Order placed 🎉 No payment required — house account.':(order.gift?'Order placed 🎉 It\'ll ship straight to '+order.gift.recipientName+'.':'Order placed 🎉 We\'ll check your design before it goes to press.'));};
   if(god){
     finish({razorpay_payment_id:'HOUSE-'+uid().toUpperCase(),razorpay_order_id:null,_verified:false});
+    return;
+  }
+  if(cod){
+    finish({razorpay_payment_id:'COD-'+uid().toUpperCase(),razorpay_order_id:null,_verified:false});
     return;
   }
   const cancel=()=>{btn.disabled=false;$('payBtnLabel').textContent='Pay';$('payAmt').textContent=inr(amt);};
@@ -6113,16 +6159,46 @@ async function deleteCoupon(id){
   toast('Coupon deleted');
   renderCouponRows();
 }
+// The Admin's Orders list and PDF Manager used to show only orders placed in this browser
+// (S.orders, kept in localStorage), so customers' orders never appeared. Now every order in the
+// database is merged in (admins can read all orders), newest first. Fetched at most every 20s.
+function dbOrderToLocal(r){
+  const product=r.product||'';
+  const files=(r.pdf_files&&Object.keys(r.pdf_files).length)?Object.fromEntries(Object.keys(r.pdf_files).map(k=>[k,'Ready'])):
+    (['photobook','photobook12','photobook18','zine','tradebook'].includes(product)?{cover:'Queued',interior:'Queued'}
+     :product==='artprints'?{artboard:'Queued'}:(typeof AP_SINGLE_VARIANTS!=='undefined'&&AP_SINGLE_VARIANTS[product])?{print:'Queued'}:null);
+  const when=r.placed_at||r.updated_at;
+  return {id:r.id,customer:r.customer_email,title:r.title||'',product,qty:r.qty||1,amount:Number(r.amount||0),
+    date:when?new Date(when).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'',placedAt:when||null,
+    status:r.status||'Received',pdfFiles:files,snapshot:r.snapshot||null,paymentId:r.payment_id||null,
+    razorpayOrderId:r.razorpay_order_id||null,verified:!!r.verified,payMethod:r.pay_method||null,phone:r.phone||null,
+    addons:r.addons||[],gift:r.gift||null,couponCode:r.coupon_code||null,discountAmount:r.discount_amount||0,
+    delivery:r.delivery||null,pdf_version:r.pdf_version||1};
+}
+let ADMIN_ORDERS_SYNCED_AT=0;
+async function syncAdminOrdersFromDb(force){
+  if(!force&&Date.now()-ADMIN_ORDERS_SYNCED_AT<20000)return;
+  const {data,error}=await sb.from('orders').select('*').order('placed_at',{ascending:false,nullsFirst:false}).limit(500);
+  if(error){console.warn('Admin orders load failed:',error.message);return;}
+  ADMIN_ORDERS_SYNCED_AT=Date.now();
+  const local=new Map(S.orders.map(o=>[o.id,o]));
+  const merged=(data||[]).map(r=>{const fromDb=dbOrderToLocal(r), l=local.get(r.id);
+    local.delete(r.id);
+    return l?{...l,...fromDb,snapshot:fromDb.snapshot||l.snapshot,pdfFiles:l.pdfFiles||fromDb.pdfFiles,paperFinish:l.paperFinish,bindingType:l.bindingType}:{...fromDb,_fromDb:true};});
+  S.orders=[...local.values(),...merged]; // orders only in this browser (not in the database) stay on top
+}
 function adminTab(t){document.querySelectorAll('.admin-side button[data-ap]').forEach(b=>b.classList.toggle('on',b.dataset.ap===t));
   ['dashboard','orders','pdf','fonts','content','gallery-edit','templates','pages','products','journal','customers','payments','seomoat','coupons'].forEach(x=>{const el=$('ap-'+x);if(el)el.style.display=x===t?'block':'none'});
-  if(t==='dashboard')renderDashboard(); if(t==='orders')renderOrderRows(); if(t==='pdf')renderPdfRows();
+  if(t==='dashboard'){renderDashboard();syncAdminOrdersFromDb().then(renderDashboard);}
+  if(t==='orders'){renderOrderRows();syncAdminOrdersFromDb().then(renderOrderRows);}
+  if(t==='pdf'){syncAdminOrdersFromDb().then(renderPdfRows);}
   if(t==='fonts')renderFontRows();
   if(t==='gallery-edit'){renderGalAdmin();migrateOversizedGalleryImages();} if(t==='products'){renderProductRows();migrateOversizedProductImages();}
   if(t==='templates')renderCustomTemplatesAdmin();
   if(t==='pages')renderPagesAdmin();
   if(t==='content'){renderContentFields();loadSiteCfgIntoAdmin();renderClientsAdmin();renderPhotoServicesAdmin();migrateOversizedContentImages();migrateOversizedPhotoServiceImages();}
   if(t==='journal'){renderJournalAdmin();migrateOversizedHeroImages();}
-  if(t==='customers')renderCustomerRows(); if(t==='payments')renderPaymentsForm();
+  if(t==='customers'){renderCustomerRows();syncAdminOrdersFromDb().then(renderCustomerRows);} if(t==='payments')renderPaymentsForm();
   if(t==='seomoat')renderSeoMoat();
   if(t==='coupons')renderCouponRows();
   // Binder Accounts & Projects (served from /accounts, same login as this admin)
@@ -6136,9 +6212,10 @@ async function renderDashboard(){$('dashOrders').textContent=S.orders.length;$('
   $('dashProducts').textContent=CATALOG.length;
   const {count}=await sb.from('profiles').select('*',{count:'exact',head:true});
   $('dashCustomers').textContent=count??0;}
+function isCodOrder(o){return /^COD-/.test(o.paymentId||o.payment_id||'')||(o.payMethod||o.pay_method)===COD_LABEL;}
 function renderOrderRows(){const tb=$('orderRows');
   tb.innerHTML=S.orders.length?S.orders.map(o=>{
-    const vTag=(o.paymentId?(o.verified?'<span style="color:var(--accent);font-weight:700">✓ Verified</span>':'<span style="color:#B0432E;font-weight:700">Unverified</span>'):'<span style="color:var(--slate-l)">—</span>')
+    const vTag=isCodOrder(o)?'<span style="color:#9A6A00;font-weight:700">💵 Cash on delivery</span> <span style="font-size:11px;color:var(--slate-l)">· collect ₹'+Number(o.amount||0).toLocaleString('en-IN')+(o.delivery?' · '+esc(o.delivery.city)+' '+esc(o.delivery.pin):'')+'</span>':(o.paymentId?(o.verified?'<span style="color:var(--accent);font-weight:700">✓ Verified</span>':'<span style="color:#B0432E;font-weight:700">Unverified</span>'):'<span style="color:var(--slate-l)">—</span>')
       +(o.payMethod&&o.payMethod!=='all'?' <span style="font-size:11px;color:var(--slate-l)">· '+esc(o.payMethod)+'</span>':'');
     return `<tr><td>${o.id}</td><td>${esc(o.customer)}</td><td>${esc(o.title)}</td><td>₹${o.amount.toLocaleString('en-IN')}</td><td>${o.date}</td><td>${o.status}</td><td style="font-size:12px">${esc(o.paperFinish||'matte')}</td><td>${vTag}</td></tr>`;
   }).join('')

@@ -70,7 +70,7 @@
 </script>
 <script type="application/ld+json" id="ldPage"></script>
 <script type="application/ld+json" id="ldFaq">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the minimum order quantity?","acceptedAnswer":{"@type":"Answer","text":"There is no minimum for photobooks and trade books — you can order a single copy. For Art Prints, the minimum is one set of 4. For scanning services, the minimum is 100 images."}},{"@type":"Question","name":"How long does printing take?","acceptedAnswer":{"@type":"Answer","text":"Standard turnaround is a week from the date your print file is confirmed. We review every order before it goes to press and will contact you if anything needs attention. Expedited turnaround (3–4 days) is available — contact us to arrange it."}},{"@type":"Question","name":"Do you deliver across India?","acceptedAnswer":{"@type":"Answer","text":"Yes. We ship to all PIN codes across India via insured courier. Delivery typically takes 5 days after dispatch. For customers in Delhi NCR, we also offer pick-up from our Okhla Phase I studio."}},{"@type":"Question","name":"What file format should I upload my photos in?","acceptedAnswer":{"@type":"Answer","text":"JPEG, PNG, and HEIC (iPhone photos) are all supported. For best print quality, use images shot at the highest resolution your camera allows — we flag any photos below 300 DPI at the size you've placed them so you can swap them out before ordering."}},{"@type":"Question","name":"How do I pay? Is it secure?","acceptedAnswer":{"@type":"Answer","text":"We accept all major credit and debit cards, UPI, and net banking via Razorpay. Your card details never touch our servers — Razorpay handles the entire payment flow and every transaction is cryptographically verified. We issue a GST invoice on request."}},{"@type":"Question","name":"What if I'm not happy with the print?","acceptedAnswer":{"@type":"Answer","text":"Quality is checked before every order ships. If your book arrives damaged or the print quality is clearly below standard, contact us within 7 days with photos and we will reprint it at no charge. We stand behind every book we make."}}]}</script>
-<link rel="stylesheet" href="/styles.css?v=20261206c">
+<link rel="stylesheet" href="/styles.css?v=20261209b">
 </head>
 <body>
 <!-- ============ NAV ============ -->
@@ -1494,12 +1494,25 @@
   </div>
   <div id="payTestBanner" class="quality-warn" style="display:none;margin-bottom:12px">Test mode — no real money moves. Use card 4111 1111 1111 1111, any future expiry, any CVV, or UPI ID <b>success@razorpay</b>.</div>
   <div id="payGodBanner" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-d);font-size:12.5px;font-weight:600">✦ Signed in as the house account — this order will be placed with no payment required.</div>
-  <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:4px">Mobile number (for payment receipts &amp; UPI)</label>
+  <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:4px">Mobile number (for payment receipts, UPI &amp; delivery)</label>
   <input class="field" id="coPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
   <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:6px">Pay with</label>
   <div class="paymethods" id="payMethods"></div>
+  <div id="codPanel" style="display:none;margin:-4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream)">
+    <p style="font-size:12.5px;color:var(--slate);margin:0 0 10px">Pay the courier in cash or UPI when your order arrives. Please keep the exact amount ready — the courier will call the mobile number above before delivery.</p>
+    <p id="codGiftNote" style="display:none;font-size:12.5px;color:var(--slate);margin:0">It will be delivered to the gift recipient's address above, and they pay on delivery.</p>
+    <div id="codAddrFields">
+      <input class="field" id="codName" placeholder="Full name" autocomplete="name">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <input class="field" id="codAddr1" placeholder="Address line 1" style="grid-column:1/-1;margin-bottom:0" autocomplete="address-line1">
+        <input class="field" id="codAddr2" placeholder="Address line 2 (optional)" style="grid-column:1/-1;margin-bottom:0" autocomplete="address-line2">
+        <input class="field" id="codCity" placeholder="City" style="margin-bottom:0" autocomplete="address-level2">
+        <input class="field" id="codPin" maxlength="6" inputmode="numeric" placeholder="6-digit PIN code" style="margin-bottom:0" autocomplete="postal-code">
+      </div>
+    </div>
+  </div>
   <button class="btn btn-accent" style="width:100%;justify-content:center" id="payBtn" onclick="doPay()"><span id="payBtnLabel">Pay</span> <span id="payAmt"></span></button>
-  <p style="font-size:11.5px;color:var(--slate-l);text-align:center;margin:10px 0 0">Secured by <b>Razorpay</b> — card details never touch Binder's servers · 100% payment protection</p>
+  <p id="paySecureNote" style="font-size:11.5px;color:var(--slate-l);text-align:center;margin:10px 0 0">Secured by <b>Razorpay</b> — card details never touch Binder's servers · 100% payment protection</p>
   <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="hide('checkoutModal')">Keep shopping</button>
 </div></div>
 
@@ -1836,6 +1849,6 @@
 
 </template>
 
-<script src="/script.js?v=20261209a" defer></script>
+<script src="/script.js?v=20261209b" defer></script>
 </body>
 </html>

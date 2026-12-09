@@ -70,7 +70,7 @@
 </script>
 <script type="application/ld+json" id="ldPage">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.binder.co.in/"},{"@type":"ListItem","position":2,"name":"Scanning Services","item":"https://www.binder.co.in/scanning"}]}</script>
 <script type="application/ld+json" id="ldStatic">{"@context":"https://schema.org","@type":"Service","serviceType":"Photo, negative and document scanning","name":"Binder Scanning Services","provider":{"@id":"https://www.binder.co.in/#business"},"url":"https://www.binder.co.in/scanning","description":"Archival-quality photo scanning, negative digitisation, and document scanning in Delhi at 600 DPI — pick-up and drop across Delhi NCR. Minimum 100 images.","areaServed":[{"@type":"City","name":"Delhi"},{"@type":"City","name":"Gurugram"},{"@type":"City","name":"Noida"},{"@type":"City","name":"Faridabad"},{"@type":"City","name":"Ghaziabad"}],"offers":{"@type":"Offer","priceCurrency":"INR","priceSpecification":{"@type":"UnitPriceSpecification","price":"15","priceCurrency":"INR","unitText":"MB"},"url":"https://www.binder.co.in/scanning"}}</script>
-<link rel="stylesheet" href="/styles.css?v=20261206c">
+<link rel="stylesheet" href="/styles.css?v=20261209b">
 </head>
 <body>
 <!-- ============ NAV ============ -->
@@ -1494,12 +1494,25 @@
   </div>
   <div id="payTestBanner" class="quality-warn" style="display:none;margin-bottom:12px">Test mode — no real money moves. Use card 4111 1111 1111 1111, any future expiry, any CVV, or UPI ID <b>success@razorpay</b>.</div>
   <div id="payGodBanner" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-d);font-size:12.5px;font-weight:600">✦ Signed in as the house account — this order will be placed with no payment required.</div>
-  <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:4px">Mobile number (for payment receipts &amp; UPI)</label>
+  <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:4px">Mobile number (for payment receipts, UPI &amp; delivery)</label>
   <input class="field" id="coPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
   <label style="font-size:12.5px;color:var(--slate);display:block;margin-bottom:6px">Pay with</label>
   <div class="paymethods" id="payMethods"></div>
+  <div id="codPanel" style="display:none;margin:-4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream)">
+    <p style="font-size:12.5px;color:var(--slate);margin:0 0 10px">Pay the courier in cash or UPI when your order arrives. Please keep the exact amount ready — the courier will call the mobile number above before delivery.</p>
+    <p id="codGiftNote" style="display:none;font-size:12.5px;color:var(--slate);margin:0">It will be delivered to the gift recipient's address above, and they pay on delivery.</p>
+    <div id="codAddrFields">
+      <input class="field" id="codName" placeholder="Full name" autocomplete="name">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <input class="field" id="codAddr1" placeholder="Address line 1" style="grid-column:1/-1;margin-bottom:0" autocomplete="address-line1">
+        <input class="field" id="codAddr2" placeholder="Address line 2 (optional)" style="grid-column:1/-1;margin-bottom:0" autocomplete="address-line2">
+        <input class="field" id="codCity" placeholder="City" style="margin-bottom:0" autocomplete="address-level2">
+        <input class="field" id="codPin" maxlength="6" inputmode="numeric" placeholder="6-digit PIN code" style="margin-bottom:0" autocomplete="postal-code">
+      </div>
+    </div>
+  </div>
   <button class="btn btn-accent" style="width:100%;justify-content:center" id="payBtn" onclick="doPay()"><span id="payBtnLabel">Pay</span> <span id="payAmt"></span></button>
-  <p style="font-size:11.5px;color:var(--slate-l);text-align:center;margin:10px 0 0">Secured by <b>Razorpay</b> — card details never touch Binder's servers · 100% payment protection</p>
+  <p id="paySecureNote" style="font-size:11.5px;color:var(--slate-l);text-align:center;margin:10px 0 0">Secured by <b>Razorpay</b> — card details never touch Binder's servers · 100% payment protection</p>
   <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="hide('checkoutModal')">Keep shopping</button>
 </div></div>
 
@@ -1836,6 +1849,6 @@
 
 </template>
 
-<script src="/script.js?v=20261209a" defer></script>
+<script src="/script.js?v=20261209b" defer></script>
 </body>
 </html>

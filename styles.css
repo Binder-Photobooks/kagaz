@@ -874,3 +874,9 @@ td{padding:12px 10px;border-bottom:1px solid var(--line)}
   .nav-links{flex-direction:column!important;gap:0!important;width:100%}
   .nav-links a{padding:14px 28px!important;border-bottom:1px solid var(--line)!important;font-size:16px!important;color:var(--text)!important}
 }
+
+/* Cash on delivery tile spans the row under the online payment options */
+.paym.paym-cod{grid-column:1/-1;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 14px}
+.paym.paym-cod span{font-size:16px;font-weight:700}
+.paym.paym-cod b{margin:0;font-size:12.5px;white-space:nowrap}
+.paym.paym-cod small{margin:0 0 0 auto;font-size:11px;text-align:right}

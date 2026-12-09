@@ -303,3 +303,15 @@ Customers could not pay: Razorpay answered "Authentication failed" to create-raz
 site and server still used keys from before the key was regenerated in Razorpay). Key regenerated;
 the site's Key ID is now the RAZORPAY_KEY_ID constant in script.js (rzp_live_U9uAmiKBYW735m) and is
 no longer overridable per browser. The matching ID and secret go in Supabase Edge Function secrets.
+
+## Cash on delivery + Admin shows all orders (9 Dec 2026)
+
+- Checkout: "Cash on delivery" option under the online methods. Needs a 10-digit mobile number and a
+  delivery address (prefilled from the account and saved back to it); gifts use the recipient's
+  address. Order saved with pay_method "Cash on delivery", payment_id COD-…, address in the new
+  orders.delivery column; verified stays false (nothing was paid online).
+- Admin Orders / PDF Manager / Dashboard / Customers now load every order from the database
+  (syncAdminOrdersFromDb) instead of only orders placed in that browser. Database orders are kept in
+  memory only, never written to the browser's storage.
+- COD orders show "💵 Cash on delivery · collect ₹…" with the delivery city/PIN in the Admin, and the
+  full delivery address on the order card.
