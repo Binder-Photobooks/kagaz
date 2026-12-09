@@ -5735,7 +5735,12 @@ function doPay(){
   const cancel=()=>{btn.disabled=false;$('payBtnLabel').textContent='Pay';$('payAmt').textContent=inr(amt);};
   openRazorpay(amt/100,'Binder order',finish,cancel,phone);
 }
-let PAYCFG=loadJSON('binder_pay',{razorpayKeyId:'rzp_live_glQFciELiCuURl'});
+// The public Razorpay Key ID every customer's checkout uses. It must be the same key whose ID and
+// secret are stored in Supabase (Edge Function secrets RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET).
+// Updated 9 Dec 2026 after the key was regenerated in Razorpay. A key saved earlier in one browser
+// (Admin → Payments only ever saved it in that browser) no longer overrides it.
+const RAZORPAY_KEY_ID='rzp_live_U9uAmiKBYW735m';
+let PAYCFG={...loadJSON('binder_pay',{}),razorpayKeyId:RAZORPAY_KEY_ID};
 function savePayCfg(){saveJSON('binder_pay',PAYCFG)}
 function loadRazorpayScript(){return new Promise((res,rej)=>{if(window.Razorpay)return res();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=res;s.onerror=()=>rej(new Error('x'));document.head.appendChild(s);});}
 /* Server-side order creation (locks the amount) — falls back to client-only checkout

@@ -296,3 +296,10 @@ site was serving original 8–21 MB photos and 10–17 MB videos from Supabase o
 - Header links no longer run under the logo and the Sign in / cart buttons on laptop screens; the
   menu button is used below 1366px wide (was 900px), since the 13 links need ~1350px on one line.
   (A dark view was built and then removed at the owner's request.)
+
+## Razorpay key (9 Dec 2026)
+
+Customers could not pay: Razorpay answered "Authentication failed" to create-razorpay-order (the
+site and server still used keys from before the key was regenerated in Razorpay). Key regenerated;
+the site's Key ID is now the RAZORPAY_KEY_ID constant in script.js (rzp_live_U9uAmiKBYW735m) and is
+no longer overridable per browser. The matching ID and secret go in Supabase Edge Function secrets.
